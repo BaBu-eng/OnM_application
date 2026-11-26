@@ -14,6 +14,54 @@ function show(el, visible) {
   });
 }
 
+// The actual meter number must differ from the registered MSN.
+// The MSN is read from the "Complaint Information" card.
+const normalizeMsn = (text) => text.replace(/\s+/g, "").toUpperCase();
+const registeredMsn = () => {
+  const label = [...document.querySelectorAll(".detail-grid .label")].find(
+    (el) => el.textContent.trim() === "MSN",
+  );
+  return label ? label.nextElementSibling.textContent : "";
+};
+
+function validateActualMeterNumber() {
+  const input = $("actualMeterNumber");
+  const entered = normalizeMsn(input.value);
+  const same = entered !== "" && entered === normalizeMsn(registeredMsn());
+  const message = same
+    ? "Actual meter number must not be the same as MSN " +
+      registeredMsn().trim()
+    : "";
+  input.setCustomValidity(message); // a non-empty message blocks Submit
+  return message;
+}
+
+$("actualMeterNumber").addEventListener("input", validateActualMeterNumber);
+$("actualMeterNumber").addEventListener("change", () => {
+  const message = validateActualMeterNumber();
+  if (message) {
+    log(message);
+    $("actualMeterNumber").reportValidity();
+  }
+});
+
+// "MR Required" is removed (not just hidden) for faulty meters,
+// because some mobile browsers still list hidden <option>s.
+const mrOption = [...$("complaintStatus").options].find(
+  (o) => o.text.trim() === "MR Required",
+);
+const mrNextOption = mrOption.nextElementSibling;
+
+function toggleMrRequired(visible) {
+  const select = $("complaintStatus");
+  if (visible && !mrOption.parentNode) {
+    select.insertBefore(mrOption, mrNextOption);
+  } else if (!visible && mrOption.parentNode) {
+    if (mrOption.selected) select.value = ""; // user must choose again
+    mrOption.remove();
+  }
+}
+
 function update() {
   const hold = val("proceedJob") === "Address",
     rem = !hold;
@@ -23,50 +71,50 @@ function update() {
   const post = rem && access && !availNo; // meter serial, kWh, photo, etc.
   const power = val("meterPowerSelect") === "Yes";
   const hwYes = val("hardwareRequiredSelect") === "Yes";
+  const powerOn = post && power;
+  // Any selected Meter Condition other than OK (value "Healthy") is faulty
+  const faulty = !["", "Healthy"].includes(val("meterStatus"));
+  const showError = powerOn && !faulty; // Meter Error + change checklist
+  toggleMrRequired(!(post && faulty));
 
   // Parents first, then children (a parent re-enables its descendants)
   show($("addressReasonGroup"), hold);
   show($("remainingJobFields"), rem);
   show($("generalFields"), general);
-  show($("hardwareReasonGroup"), general && hwYes);
-  show($("meterReasonGroup"), general && val("meterIssueSelect") === "Yes");
   show($("meterAccessibleReasonGroup"), rem && !access);
   show($("meterAvailableGroup"), rem && access);
   show($("meterAvailableReasonGroup"), rem && access && availNo);
   show($("postMeterAvailableFields"), post);
+  // Hardware Required (and Hardware Type): only when the meter powered up
+  show($("hardwareSection"), general && power);
+  show($("hardwareReasonGroup"), general && power && hwYes);
   show($("meterMismatchGroup"), post && val("meterMismatchSelect") === "Yes");
   show($("meterPowerReasonGroup"), post && !power);
-  show($("meterErrorGroup"), post && val("meterErrorSelect") === "Yes");
 
-  // Change checklist depends on the hardware type
-  const opts = { simCardOption: true, nicCardOption: true };
-  Object.entries(opts).forEach(([id, v]) => {
-    const el = $(id),
-      box = el.querySelector("input");
-    const mismatch = post && (val("meterMismatchSelect") === "Yes" || !power);
-    el.hidden = !(post && (v || mismatch));
-    box.disabled = el.hidden || mismatch; // greyed out on mismatch
-    el.style.opacity = mismatch ? ".45" : "";
-    if (box.disabled) box.checked = false;
-  });
+  // Meter Error: only when the meter powered up and is not faulty
+  show($("meterErrorSelect").closest(".form-group"), showError);
+  show($("meterErrorGroup"), showError && val("meterErrorSelect") === "Yes");
 
-  // kWh / photo / OCR needed only if the meter powered up; error needed if not
-  // Faulty-type statuses make Meter OCR and kWh optional
-  const optionalStatus = [
-    "Faulty",
-    "No display",
-    "Meter Burnt",
-    "Meter Damage",
-    "Meter Bye pass",
-  ].includes(val("meterStatus"));
-  const readingReq = power && !optionalStatus;
+  // Change checklist: also needs a matching meter number
+  const showChecklist = showError && val("meterMismatchSelect") === "No";
+  show($("changeChecklist"), showChecklist);
+  if (!showChecklist) {
+    $("changeChecklist")
+      .querySelectorAll("input")
+      .forEach((box) => (box.checked = false));
+  }
+
+  // kWh / photo / OCR needed only if the meter powered up
+  // Faulty conditions make Meter OCR and kWh optional
+  const readingReq = power && !faulty;
   $("meterKwh").required = readingReq;
   $("meterPhoto").required = power;
   $("meterOcrRequiredMark").hidden = $("meterKwhRequiredMark").hidden =
     !readingReq;
   $("meterPhotoRequiredMark").hidden = !power;
-  $("meterErrorRequiredMark").hidden = power;
-  $("meterErrorSelect").required = !power;
+  // Meter Error is optional: it is only visible when the meter powered up
+  $("meterErrorRequiredMark").hidden = true;
+  $("meterErrorSelect").required = false;
   $("meterErrorCode").required = true;
 }
 
