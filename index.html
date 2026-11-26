@@ -161,76 +161,6 @@
                   <option>Complex</option>
                 </select>
               </div>
-
-              <div id="meterIssueSection">
-                <div class="form-group">
-                  <label for="meterIssueSelect">Meter Related Issue *</label>
-                  <select id="meterIssueSelect" class="form-control" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                  </select>
-                </div>
-                <div
-                  class="form-group conditional-field"
-                  id="meterReasonGroup"
-                  hidden
-                >
-                  <label for="meterIssueType">Meter Issue Type *</label>
-                  <select id="meterIssueType" class="form-control" required>
-                    <option>No Display</option>
-                    <option>Display Faulty</option>
-                    <option>Meter Burnt</option>
-                    <option>Meter Damaged</option>
-                    <option>Incoming supply Issues</option>
-                    <option>Neutral Issues</option>
-                    <option>Meter Theft</option>
-                    <option>Suspected Tamper</option>
-                    <option>Meter Mismatch</option>
-                    <option>Meter Bypass</option>
-                    <option>Permanently Disconnected</option>
-                    <option>Temporarily Disconnected</option>
-                    <option>ALPC</option>
-                    <option>Power Supply Issues</option>
-                    <option>Meter Defective</option>
-                    <option>Disconnected by discom/Bill not paid</option>
-                    <option>Bytes not Dumping</option>
-                    <option>Meter Slow</option>
-                    <option>Meter Fast</option>
-                    <option>Relay Open</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="hardwareSection">
-                <div class="form-group">
-                  <label for="hardwareRequiredSelect"
-                    >Hardware Required *</label
-                  >
-                  <select
-                    id="hardwareRequiredSelect"
-                    class="form-control"
-                    required
-                  >
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                  </select>
-                </div>
-                <div
-                  class="form-group conditional-field"
-                  id="hardwareReasonGroup"
-                  hidden
-                >
-                  <label for="hardwareType">Hardware Type *</label>
-                  <select id="hardwareType" class="form-control" required>
-                    <option>NIC Replacement Required</option>
-                    <option>SIM Replacement Required</option>
-                    <option>NIC + SIM Replacement required</option>
-                    <option>Passive Relay Installation</option>
-                    <option>CT</option>
-                    <option>IMG NIC</option>
-                  </select>
-                </div>
-              </div>
             </div>
 
             <div id="postMeterAvailableFields">
@@ -250,15 +180,26 @@
                 </div>
               </div>
               <div class="form-group">
-                <label for="meterStatus">Meter Status *</label>
+                <label for="meterStatus">Meter Condition *</label>
                 <select id="meterStatus" class="form-control" required>
                   <option value="">Select Status</option>
-                  <option value="Healthy">Healthy</option>
-                  <option value="Faulty">Faulty</option>
+                  <option value="Healthy">OK</option>
                   <option value="No display">No display</option>
+                  <option value="No display">Display Faulty</option>
                   <option value="Meter Burnt">Meter Burnt</option>
+                  <option value="Meter Burnt">Incoming Supply Off</option>
+                  <option value="Meter Burnt">NIC LED Not Blinking</option>
+                  <option value="Meter Burnt">RTC failed</option>
                   <option value="Meter Damage">Meter Damage</option>
                   <option value="Meter Bye pass">Meter Bye pass</option>
+                  <option value="Meter Bye pass">Water ingress</option>
+                  <option value="Meter Bye pass">Meter theft</option>
+                  <option value="Meter Bye pass">Suspected tamper</option>
+                  <option value="Meter Bye pass">Meter Slow</option>
+                  <option value="Meter Bye pass">Meter Fast</option>
+                  <option value="Meter Bye pass">Relay Open</option>
+                  <option value="Meter Bye pass">Meter Faulty</option>
+                  <option value="Meter Bye pass">MRI not success</option>
                 </select>
               </div>
               <button
@@ -366,9 +307,11 @@
                   >Reason Meter Not Power Up *</label
                 >
                 <select id="meterPowerReason" class="form-control" required>
-                  <option>TD</option>
-                  <option>No Power Supply</option>
-                  <option>Internal Fault</option>
+                  <option>Disconnected from pole/TD</option>
+                  <option>Area supply off</option>
+                  <option>DT defective</option>
+                  <option>Line fault</option>
+                  <option>Service cable not connected</option>
                 </select>
               </div>
 
@@ -456,7 +399,36 @@
                   <option>Airtel available</option>
                 </select>
               </div>
-
+              <div id="hardwareSection">
+                <div class="form-group">
+                  <label for="hardwareRequiredSelect"
+                    >Hardware Required *</label
+                  >
+                  <select
+                    id="hardwareRequiredSelect"
+                    class="form-control"
+                    required
+                  >
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                <div
+                  class="form-group conditional-field"
+                  id="hardwareReasonGroup"
+                  hidden
+                >
+                  <label for="hardwareType">Hardware Type *</label>
+                  <select id="hardwareType" class="form-control" required>
+                    <option>NIC Replacement Required</option>
+                    <option>SIM Replacement Required</option>
+                    <option>NIC + SIM Replacement required</option>
+                    <option>Passive Relay Installation</option>
+                    <option>CT</option>
+                    <option>IMG NIC</option>
+                  </select>
+                </div>
+              </div>
               <div class="form-group">
                 <label for="consumerMobile">Consumer Mobile Number</label>
                 <input
@@ -490,9 +462,7 @@
                 <label for="fieldRemark">Field Remark *</label>
                 <select id="fieldRemark" class="form-control" required>
                   <option value="">Select</option>
-                  <option>
-                    ERR 00: All good but the meter is not communicating
-                  </option>
+                  <option>ERR 00: All good but the meter is not communicating</option>
                   <option>ERR 01: Meter NIC Communication Failure</option>
                   <option>ERR 02: Modem Initialization Failure</option>
                   <option>ERR 03: SIM Not Detected</option>
@@ -504,9 +474,7 @@
                   <option>ERR 09: GPRS Connection Not Established</option>
                   <option>ERR 10: HES IP/PORT Not Open</option>
                   <option>ERR 11: HES Port Not Open</option>
-                  <option>
-                    ERR 12: Any mismatch between meter and NIC Readings Received
-                  </option>
+                  <option>ERR 12: Any mismatch between meter and NIC Readings Received</option>
                   <option>ALPC</option>
                   <option>Power Supply Issue</option>
                   <option>Neutral issue</option>
@@ -526,11 +494,6 @@
                   <option value="">Select</option>
                   <option>Attended</option>
                   <option>MR Required</option>
-                  <option>Assign to AMISP</option>
-                  <option>Reassign to AMISP</option>
-                  <option>Rejected By Discom</option>
-                  <option>Complaint Already Created at Discom</option>
-                  <option>Complaint Already Assigned to Discom</option>
                   <option>Material Required</option>
                 </select>
               </div>
